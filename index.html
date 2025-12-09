@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registro de Factura / Invoice Submission</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body { margin: 0; padding: 0; background: #f3f4f6; }
+
+    .container {
+      max-width: 1100px; margin: 30px auto; background: #fff;
+      border-radius: 16px; padding: 24px 28px 32px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.12);
+    }
+
+    h1 { text-align: center; margin-top: 0; font-size: 1.8rem; }
+
+    .subtitle { text-align: center; color:#6b7280; font-size: .9rem; margin-bottom: 24px; }
+
+    .section-title {
+      margin-top:20px; margin-bottom:12px;
+      font-weight:600; font-size:1.05rem;
+      border-bottom:1px solid #e5e7eb; padding-bottom:6px;
+    }
+
+    .grid-2 {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px;
+    }
+
+    label { display:block; font-size:.85rem; margin-bottom:4px; font-weight:500; color:#374151; }
+
+    input, textarea {
+      width:100%; padding:9px 10px; border-radius:8px;
+      border:1px solid #d1d5db; background:#f9fafb; font-size:.9rem;
+    }
+
+    input:focus, textarea:focus {
+      border-color:#2563eb; background:#fff;
+      box-shadow:0 0 0 1px rgba(37,99,235,0.25);
+      outline:none;
+    }
+
+    input[readonly] { background:#f3f4f6; }
+
+    textarea { min-height:80px; resize:vertical; }
+
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:.85rem; }
+
+    th, td { border:1px solid #e5e7eb; padding:6px 8px; }
+
+    th { background:#f9fafb; font-weight:600; }
+
+    .actions-row {
+      display:flex; justify-content:space-between; flex-wrap:wrap;
+      gap:12px; margin-top:10px; align-items:center;
+    }
+
+    .btn, .btn-secondary {
+      border:none; padding:9px 18px; border-radius:999px;
+      cursor:pointer; font-size:.9rem; font-weight:500;
+      transition:.15s;
+    }
+
+    .btn { background:#2563eb; color:white; }
+    .btn:hover { background:#1d4ed8; }
+
+    .btn-secondary { background:#e5e7eb; }
+    .btn-secondary:hover { background:#d1d5db; }
+
+    .btn-small {
+      padding:6px 12px; border-radius:999px;
+      border:1px solid #d1d5db; background:#f3f4f6;
+      cursor:pointer; font-size:.8rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Registro de Factura / Invoice Submission</h1>
+  <p class="subtitle">Generated from AQP Vendor Portal<br>Client: <strong>AQP Property Management Inc</strong></p>
+
+  <form id="invoiceForm">
+
+    <!-- PROVEEDOR -->
+    <div class="section-title">Vendor / Proveedor</div>
+    <div class="grid-2">
+      <div>
+        <label>Nombre del proveedor / Vendor Name *</label>
+        <input type="text" id="vendorName" required />
+      </div>
+      <div>
+        <label>Correo destino / Recipient Email *</label>
+        <input type="email" id="recipientEmail" required />
+      </div>
+    </div>
+
+    <!-- FACTURA -->
+    <div class="section-title">Invoice Details / Detalles</div>
+    <div class="grid-2">
+      <div>
+        <label>Número de factura / Invoice Number *</label>
+        <input type="text" id="invoiceNumber" required />
+      </div>
+      <div>
+        <label>Número de orden de compra / PO</label>
+        <input type="text" id="poNumber" />
+      </div>
+      <div>
+        <label>Fecha de factura / Invoice Date *</label>
+        <input type="date" id="invoiceDate" required />
+      </div>
+      <div>
+        <label>Creation Date</label>
+        <input type="date" id="creationDate" readonly />
+      </div>
+    </div>
+
+    <!-- PROPERTY & CLIENT -->
+    <div class="section-title">Property & Client / Propiedad y Cliente</div>
+
+    <div class="grid-2">
+      <div>
+        <label>Propiedad / Property</label>
+        <input type="text" id="property" />
+      </div>
+      <div>
+        <label>Cliente / Client</label>
+        <input type="text" value="AQP Property Management Inc" readonly />
+      </div>
+      <div>
+        <label>Dirección</label>
+        <input type="text" value="3270 Firestone Blvd. #740" readonly />
+      </div>
+      <div>
+        <label>City & ZIP</label>
+        <input type="text" value="South Gate, CA 90280" readonly />
+      </div>
+      <div>
+        <label>Unidad / Unit</label>
+        <input type="text" id="unit" />
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="section-title">Line Items / Productos</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th><th>Qty</th><th>Description</th>
+          <th>Unit Price</th><th>Amount</th><th>Remove</th>
+        </tr>
+      </thead>
+      <tbody id="productsBody">
+        <tr>
+          <td><input class="product-name"></td>
+          <td><input class="product-qty" type="number" value="1"></td>
+          <td><input class="product-desc"></td>
+          <td><input class="product-price" type="number" value="0"></td>
+          <td><input class="product-amount" readonly></td>
+          <td><button type="button" class="btn-small" onclick="removeRow(this)">X</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="actions-row">
+      <button type="button" class="btn-small" id="addProductBtn">+ Add Product</button>
+      <div><strong>Subtotal: $<span id="subtotalDisplay">0.00</span></strong></div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="section-title">Comments / Comentarios</div>
+    <textarea id="comments"></textarea>
+
+    <div class="actions-row">
+      <button class="btn" type="submit">Enviar por correo + Descargar PDF</button>
+      <button type="button" class="btn-secondary" id="downloadBtn">Download PDF Only</button>
+    </div>
+
+  </form>
+
+</div>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+/* -------------------- INIT DATE -------------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const t = new Date();
+  document.getElementById("creationDate").value =
+    t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+});
+
+/* -------------------- PRODUCT TOTALS -------------------- */
+function calculateRowAmount(row){
+  const qty = parseFloat(row.querySelector(".product-qty").value)||0;
+  const price = parseFloat(row.querySelector(".product-price").value)||0;
+  row.querySelector(".product-amount").value = (qty*price).toFixed(2);
+}
+
+function updateTotals(){
+  let subtotal = 0;
+  document.querySelectorAll("#productsBody tr").forEach(row=>{
+    calculateRowAmount(row);
+    subtotal += parseFloat(row.querySelector(".product-amount").value)||0;
+  });
+  document.getElementById("subtotalDisplay").textContent = subtotal.toFixed(2);
+}
+
+document.addEventListener("input", e=>{
+  if(e.target.classList.contains("product-qty")||
+     e.target.classList.contains("product-price")) updateTotals();
+});
+
+/* -------------------- ADD/REMOVE ROWS -------------------- */
+document.getElementById("addProductBtn").onclick = ()=> {
+  const tbody = document.getElementById("productsBody");
+  const newRow = tbody.rows[0].cloneNode(true);
+  newRow.querySelectorAll("input").forEach(i=>{ i.value = (i.classList.contains("product-qty") ? 1 : 0); });
+  newRow.querySelector(".product-name").value="";
+  newRow.querySelector(".product-desc").value="";
+  newRow.querySelector(".product-amount").value="";
+  tbody.appendChild(newRow);
+  updateTotals();
+};
+
+function removeRow(btn){
+  const tbody = document.getElementById("productsBody");
+  if(tbody.rows.length>1){ btn.closest("tr").remove(); updateTotals(); }
+}
+
+/* -------------------- PREVENT DUPLICATED INVOICE -------------------- */
+function checkAndRegisterInvoiceNumber(num){
+  const key = "AQP_used_invoice_numbers";
+  const v = num.trim().toUpperCase();
+  let list = JSON.parse(localStorage.getItem(key)||"[]");
+  if(list.includes(v)) return true;
+  list.push(v);
+  localStorage.setItem(key, JSON.stringify(list));
+  return false;
+}
+
+/* -------------------- COLLECT FORM DATA -------------------- */
+function collectInvoiceData(){
+  const rows = document.querySelectorAll("#productsBody tr");
+  const items = [];
+  rows.forEach(r=>{
+    items.push({
+      name: r.querySelector(".product-name").value,
+      qty:  parseFloat(r.querySelector(".product-qty").value)||0,
+      desc: r.querySelector(".product-desc").value,
+      price:parseFloat(r.querySelector(".product-price").value)||0,
+      amount:parseFloat(r.querySelector(".product-amount").value)||0
+    });
+  });
+
+  return {
+    vendorName: document.getElementById("vendorName").value,
+    unit: document.getElementById("unit").value,
+    recipientEmail: document.getElementById("recipientEmail").value,
+    invoiceNumber: document.getElementById("invoiceNumber").value,
+    poNumber: document.getElementById("poNumber").value,
+    invoiceDate: document.getElementById("invoiceDate").value,
+    creationDate: document.getElementById("creationDate").value,
+    property: document.getElementById("property").value,
+    client:"AQP Property Management Inc",
+    clientAddress:"3270 Firestone Blvd. #740",
+    clientCityZip:"South Gate, CA 90280",
+    comments: document.getElementById("comments").value,
+    subtotal: parseFloat(document.getElementById("subtotalDisplay").textContent),
+    items
+  };
+}
+
+/* -------------------- PDF GENERATOR (SEPARATION + ALIGNMENT) -------------------- */
+function generatePdfFromData(data, prefix="Invoice"){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"mm", format:"a4" });
+
+  let y = 15, lh = 5, ph = 297;
+
+  function title(t){
+    y+=2;
+    doc.setFontSize(12).setFont(undefined,"bold").text(t,10,y);
+    y+=lh;
+    doc.line(10,y,200,y);
+    y+=lh*1.7;
+    doc.setFont(undefined,"normal");
+  }
+  function line(label,val){
+    if(y>ph-10){ doc.addPage(); y=15; }
+    doc.setFontSize(10).text(label+" "+(val||""),12,y);
+    y+=lh;
+  }
+
+  doc.setFontSize(18).setFont(undefined,"bold").text("Invoice / Factura",105,y,{align:"center"});
+  y+=10;
+  doc.setFontSize(10).setFont(undefined,"normal").text("Generated from AQP Vendor Portal",105,y,{align:"center"});
+  y+=12;
+
+  title("Vendor / Proveedor");
+  line("Name:",data.vendorName);
+  line("Unit:",data.unit);
+  line("Email:",data.recipientEmail);
+
+  title("Invoice Details / Detalles");
+  line("Invoice #:",data.invoiceNumber);
+  line("PO:",data.poNumber);
+  line("Invoice Date:",data.invoiceDate);
+  line("Creation Date:",data.creationDate);
+
+  title("Property & Client");
+  line("Property:",data.property);
+  line("Client:",data.client);
+  line("Address:",data.clientAddress);
+  line("City & ZIP:",data.clientCityZip);
+
+  title("Line Items / Productos");
+
+  const cols={p:10,q:80,d:95,u:150,a:175};
+  doc.setFontSize(9).setFont(undefined,"bold");
+  doc.text("Product",cols.p,y);
+  doc.text("Qty",cols.q,y);
+  doc.text("Description",cols.d,y);
+  doc.text("Unit Price",cols.u,y);
+  doc.text("Amount",cols.a,y);
+  y+=lh; doc.line(10,y,200,y); y+=4;
+  doc.setFont(undefined,"normal");
+
+  if(!data.items.length){
+    line("No items","");
+  } else {
+    data.items.forEach(i=>{
+      if(y>ph-20){ doc.addPage(); y=15; }
+      const priceStr = i.price.toFixed(2);
+      const amountStr = i.amount.toFixed(2);
+
+      doc.text(String(i.name).substring(0,25),cols.p,y);
+      doc.text(String(i.qty),cols.q,y);
+      doc.text(String(i.desc).substring(0,30),cols.d,y);
+      // <-- AQUÍ LA CORRECCIÓN: sin align:"right", se alinean bajo el encabezado
+      doc.text(priceStr, cols.u, y);
+      doc.text(amountStr, cols.a, y);
+      y+=lh;
+    });
+  }
+
+  y+=6;
+  doc.setFontSize(10).setFont(undefined,"bold")
+     .text("Subtotal: $"+data.subtotal.toFixed(2),200,y,{align:"right"});
+  y+=10;
+
+  title("Comments / Comentarios");
+  doc.setFontSize(9).setFont(undefined,"normal");
+  doc.splitTextToSize(data.comments,180).forEach(t=>{
+    if(y>ph-10){ doc.addPage(); y=15; }
+    doc.text(t,12,y); y+=lh;
+  });
+
+  doc.save(prefix+"-"+(data.invoiceNumber||"no-number")+".pdf");
+}
+
+/* -------------------- SEND EMAIL (BACKEND) -------------------- */
+async function sendInvoiceByEmail(data){
+  const r = await fetch("/.netlify/functions/send-invoice-email",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error("SERVER ERROR");
+}
+
+/* -------------------- FORM SUBMIT -------------------- */
+document.getElementById("invoiceForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if(!e.target.checkValidity()){ e.target.reportValidity(); return; }
+
+  updateTotals();
+  const inv = document.getElementById("invoiceNumber").value;
+  if(checkAndRegisterInvoiceNumber(inv)){
+    alert("Invoice Number already used. Pick a different one.");
+    return;
+  }
+
+  const data = collectInvoiceData();
+  try{
+    await sendInvoiceByEmail(data);
+    generatePdfFromData(data,"Invoice");
+    alert("Factura enviada y PDF descargado.");
+  } catch(err){
+    alert("ERROR: No se pudo enviar la factura.");
+  }
+});
+
+/* -------------------- DOWNLOAD ONLY -------------------- */
+document.getElementById("downloadBtn").onclick = ()=>{
+  const form = document.getElementById("invoiceForm");
+  if(!form.checkValidity()){ form.reportValidity(); return; }
+  updateTotals();
+  const data = collectInvoiceData();
+  generatePdfFromData(data,"Invoice-Draft");
+};
+</script>
+
+</body>
+</html>
